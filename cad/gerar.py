@@ -49,6 +49,18 @@ BASE_X, BASE_Y0, BASE_Y1, BASE_E = 105.0, -48.0, 92.0, 8.0
 
 M3_FURO, M3_PILOTO, M25_PILOTO = 3.4, 2.6, 2.2
 
+# ---------------- áudio PREVISTO (microfone + alto-falante) ----------------
+# Microfone MEMS em placa pequena (ex.: INMP441, 14 x 14 mm, ~3 mm de espessura com solda): bolso no topo da
+# moldura/placa, deitado, com UM furo de som para cima (longe do alto-falante) e canal de fio até o vão do Pi.
+MIC_PLACA = (14.0, 14.0, 3.2)                   # x, y, z da placa do microfone (conferir a sua com paquímetro)
+MIC_BOLSO_X, MIC_Y0, MIC_Y1 = 15.0, -4.5, 10.5  # bolso: 15 mm de largura, y de -4,5 a 10,5 (quadro do display)
+MIC_Z0, MIC_Z1 = H - 8.5, H - 3.5               # bolso 5 mm de altura; 3,5 mm de pele no topo
+MIC_PORTA_Y, MIC_PORTA_D = 3.0, 2.4             # furo de som no topo
+# Alto-falante redondo de 40 mm (3 W, ~20 mm de profundidade) numa caixa ao lado do pescoço, soando para cima.
+SPK_D, SPK_E = 40.0, 20.0                       # diâmetro e profundidade do alto-falante (conferir o seu)
+POD_X0, POD_X1, POD_Y0, POD_Y1, POD_H = -98.0, -46.0, -22.0, 28.0, 31.0
+POD_PAREDE, POD_TOPO = 3.0, 3.0
+
 
 def slab(x0, x1, z0, z1, y0, y1, r=0.0):
     """Placa no plano XZ, de y0 a y1, com cantos de raio r (visto de frente)."""
@@ -110,6 +122,7 @@ PAR_MOLDURA = [(sx * X_PAR_LAT, z) for sx in (-1, 1) for z in (50.0, 121.0)] + \
 PAR_PESCOCO = [(sx * 30.0, z) for sx in (-1, 1) for z in (8.0, 22.0)]
 FL_X, FL_Z = 61.0, 47.0                           # meia largura/altura do flange da caixa
 PAR_CAIXA = [(sx * 57.0, ZC + sz * 43.0) for sx in (-1, 1) for sz in (-1, 1)]
+JAN_Z_TOPO = ZC + JAN_PI_H / 2                    # topo do vão do driver (onde o canal do microfone começa)
 
 
 def moldura():
@@ -117,6 +130,7 @@ def moldura():
     s -= slab(-JANELA_W / 2, JANELA_W / 2, ZC - JANELA_H / 2, ZC + JANELA_H / 2, -MOLDURA_E - 1, 1, 4)
     for x, z in PAR_MOLDURA:
         s -= furo(x, z, -MOLDURA_E + 1.8, 4.2 + 0.1, M3_PILOTO)   # piloto cego, 1,8 mm de pele na frente
+    s -= box(-MIC_BOLSO_X / 2, MIC_BOLSO_X / 2, MIC_Y0, 0.5, MIC_Z0, MIC_Z1)               # bolso do microfone (metade da frente)
     relevo = texto(60.0).extrude(1.35).rotate([-90, 0, 0]).translate([0, -MOLDURA_E - 1.2, 0])
     relevo = relevo.translate([0, 0, CHIN / 2 - 0.0])
     # texto centrado no queixo: o contorno está centrado em (0,0) com a = -z
@@ -133,6 +147,9 @@ def placa():
         s -= furo(x, z, Y_TRAS - 4.0, 4.1, M3_PILOTO)
     for x, z in PAR_PESCOCO:
         s -= furo(x, z, Y_TRAS - 9.0, 9.1, M3_PILOTO)
+    s -= box(-MIC_BOLSO_X / 2, MIC_BOLSO_X / 2, -0.5, MIC_Y1, MIC_Z0, MIC_Z1)               # bolso do microfone (metade de trás)
+    s -= Manifold.cylinder(6.0, MIC_PORTA_D / 2, MIC_PORTA_D / 2, 24).translate([0, MIC_PORTA_Y, MIC_Z1 - 0.5])   # furo de som, para cima
+    s -= box(-3, 3, 8.6, 11.4, JAN_Z_TOPO - 0.5, MIC_Z0 + 0.5)                              # canal interno do fio até o vão do Pi
     return s
 
 
@@ -207,6 +224,31 @@ def adaptador():
     return s
 
 
+POD_Z0 = BASE_E
+POD_Z1 = BASE_E + POD_H
+POD_CX, POD_CY = (POD_X0 + POD_X1) / 2, (POD_Y0 + POD_Y1) / 2
+POD_PARAFUSOS = [(POD_X0 + 5, POD_Y0 + 5), (POD_X1 - 5, POD_Y1 - 5)]
+SPK_TOPO = POD_Z1 - POD_TOPO - 3.0              # o alto-falante encosta no anel de apoio
+
+
+def modulo_som():
+    """Caixa do alto-falante, no MUNDO, ao lado esquerdo do pescoço, aberta embaixo (fecha na base).
+    Imprime de cabeça para baixo (a pele do topo na mesa). Alto-falante entra por baixo e encosta num anel."""
+    s = box(POD_X0, POD_X1, POD_Y0, POD_Y1, POD_Z0, POD_Z1)
+    s -= box(POD_X0 + POD_PAREDE, POD_X1 - POD_PAREDE, POD_Y0 + POD_PAREDE, POD_Y1 - POD_PAREDE, POD_Z0 - 1, POD_Z1 - POD_TOPO)
+    anel = Manifold.cylinder(3.0, 24.0, 24.0, 64) - Manifold.cylinder(3.0, 18.0, 18.0, 64)
+    s += anel.translate([POD_CX, POD_CY, POD_Z1 - POD_TOPO - 3.0])
+    for x, y in POD_PARAFUSOS:                                           # colunas dos parafusos
+        s += Manifold.cylinder(POD_Z1 - POD_TOPO - POD_Z0 + 0.5, 4.2, 4.2, 32).translate([x, y, POD_Z0])
+        s -= Manifold.cylinder(10.0, 1.3, 1.3, 24).translate([x, y, POD_Z0 - 1])
+    pontos = [(0.0, 0.0)] + [(8 * np.cos(a), 8 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 6, endpoint=False)] \
+             + [(14 * np.cos(a + 0.26), 14 * np.sin(a + 0.26)) for a in np.linspace(0, 2 * np.pi, 12, endpoint=False)]
+    for dx, dy in pontos:                                                # grade de som no topo
+        s -= Manifold.cylinder(POD_TOPO + 2, 1.5, 1.5, 16).translate([POD_CX + dx, POD_CY + dy, POD_Z1 - POD_TOPO - 1])
+    s -= box(POD_X1 - POD_PAREDE - 1, POD_X1 + 1, 10, 18, POD_Z0 + 2, POD_Z0 + 8)   # saída do cabo do alto-falante
+    return s
+
+
 def pescoco_e_base():
     """Peça única, no MUNDO: base com furos de mesa + pescoço oco inclinado."""
     cs = CrossSection.square([2 * BASE_X - 32, BASE_Y1 - BASE_Y0 - 32]).translate([-BASE_X + 16, BASE_Y0 + 16])
@@ -223,6 +265,10 @@ def pescoco_e_base():
     pesc ^= box(-200, 200, -200, 200, 4, 400)                        # corta o que passaria da base
     s = base + pesc
     s -= box(-13, 13, 30, 70, 9, 23)          # boca de saída dos cabos na parede de trás
+    s -= box(-41.5, -35.5, 8, 30, BASE_E, 15)   # janela do lado esquerdo: o cabo do alto-falante entra no pescoço
+    for x, y in POD_PARAFUSOS:                  # parafusos M3 de baixo para cima, que prendem a caixa do alto-falante
+        s -= Manifold.cylinder(BASE_E + 2, 1.7, 1.7, 24).translate([x, y, -1])
+        s -= Manifold.cylinder(3.0, 4.8, 1.7, 24).translate([x, y, -0.01])
     # parafusos de mesa (escareados) nos 4 cantos
     for sx in (-1, 1):
         for y in (BASE_Y0 + 16, BASE_Y1 - 16):
@@ -241,8 +287,11 @@ def principal():
     return P
 
 
+MUNDO = ('pescoco_base', 'modulo_som')               # peças já desenhadas no quadro do mundo
+
+
 def mundo_partes(P):
-    return {k: (mundo(v) if k != 'pescoco_base' else v) for k, v in P.items()}
+    return {k: (mundo(v) if k not in MUNDO else v) for k, v in P.items()}
 
 
 def rot(angulo, eixo=(1, 0, 0)):
@@ -250,22 +299,24 @@ def rot(angulo, eixo=(1, 0, 0)):
 
 
 # orientação de impressão: ângulo em torno de X aplicado ao quadro do display
-IMPRESSAO = {'moldura': -90, 'placa': -90, 'caixa': 90, 'tampa': 90, 'adaptador': 90, 'pescoco_base': 0}
+IMPRESSAO = {'moldura': -90, 'placa': -90, 'caixa': 90, 'tampa': 90, 'adaptador': 90, 'pescoco_base': 0, 'modulo_som': 180}
 NOME = {'moldura': 'moldura', 'placa': 'placa-traseira', 'caixa': 'bolso-do-pi', 'tampa': 'tampa',
-        'adaptador': 'adaptador-pi-sem-caixa', 'pescoco_base': 'base-e-pescoco'}
+        'adaptador': 'adaptador-pi-sem-caixa', 'pescoco_base': 'base-e-pescoco', 'modulo_som': 'caixa-do-alto-falante'}
 
 
 def verificar():
     P = principal()
     P['pescoco_base'] = pescoco_e_base()
+    P['modulo_som'] = modulo_som()
     rel = {'status': 'estudo; não liberado para impressão final', 'pecas': {}, 'checagens': {},
            'parametros': {'tela_mm': [TELA_W, TELA_H], 'janela_mm': [JANELA_W, JANELA_H], 'inclinacao_graus': INCL,
                           'altura_borda_inferior_mm': ALTURA, 'bolso_caixa_mm': [BOLSO_W, BOLSO_H, BOLSO_D],
-                          'caixa_maxima_mm': list(CAIXA_MAX)}}
+                          'caixa_maxima_mm': list(CAIXA_MAX),
+                          'microfone_placa_mm': list(MIC_PLACA), 'alto_falante_mm': [SPK_D, SPK_E]}}
     impr = {}
     for k, v in P.items():
         m = mesh(v)
-        m.apply_transform(rot(IMPRESSAO[k]) if k != 'pescoco_base' else np.eye(4))
+        m.apply_transform(rot(IMPRESSAO[k]))
         m.apply_translation(-m.bounds[0])
         m.export(OUT / f'{NOME[k]}-ESTUDO.stl')
         dims = m.extents
@@ -356,6 +407,44 @@ def verificar():
     parede = (moldura_saida ^ P['pescoco_base']).volume()
     assert livre < tol and parede > 100, (livre, parede)
     rel['checagens']['saida_de_cabos_atras'] = f'aberta (0 mm³ dentro do vão) e cercada pela parede ({parede:.0f} mm³ ao redor)'
+    # ---- áudio: microfone ----
+    mic = box(-MIC_PLACA[0] / 2, MIC_PLACA[0] / 2, MIC_Y0 + 0.5, MIC_Y0 + 0.5 + MIC_PLACA[1], MIC_Z0 + 0.7, MIC_Z0 + 0.7 + MIC_PLACA[2])
+    porta = Manifold.cylinder(MIC_Z1 + 3 - (MIC_Z0 + 0.7 + MIC_PLACA[2]), MIC_PORTA_D / 2 - 0.05, MIC_PORTA_D / 2 - 0.05, 24)\
+        .translate([0, MIC_PORTA_Y, MIC_Z0 + 0.7 + MIC_PLACA[2]])
+    fio = box(-2, 2, 9, 10.4, JAN_Z_TOPO, MIC_Z0 + 0.4)      # fio de 4 x 1,4 mm: do vão do Pi ao bolso, dentro do canal
+    for q in ['moldura', 'placa', 'caixa', 'tampa']:
+        for nm, env in [('placa_do_microfone', mic), ('caminho_do_som', porta), ('fio_do_microfone', fio)]:
+            v = (P[q] ^ env).volume()
+            rel['checagens'][f'interferencia_{nm}_{q}_mm3'] = round(v, 4)
+            assert v < tol, (nm, q, v)
+    grande_mic = box(-8.25, 8.25, MIC_Y0 + 0.5, MIC_Y0 + 0.5 + MIC_PLACA[1], MIC_Z0 + 0.7, MIC_Z0 + 0.7 + MIC_PLACA[2])
+    neg_mic = (P['moldura'] ^ grande_mic).volume() + (P['placa'] ^ grande_mic).volume()
+    assert neg_mic > 1, neg_mic
+    rel['checagens']['negativo_microfone_largo_mm3'] = round(neg_mic, 1)
+    # ---- áudio: alto-falante (no mundo) ----
+    spk = Manifold.cylinder(SPK_E, SPK_D / 2, SPK_D / 2, 64).translate([POD_CX, POD_CY, SPK_TOPO - SPK_E])
+    spk_grande = Manifold.cylinder(SPK_E, 24.0, 24.0, 64).translate([POD_CX, POD_CY, SPK_TOPO - SPK_E])
+    pod = P['modulo_som']
+    v = (pod ^ spk).volume()
+    rel['checagens']['interferencia_alto_falante_caixa_mm3'] = round(v, 4)
+    assert v < tol, ('alto-falante × caixa', v)
+    neg_spk = (pod ^ spk_grande).volume()
+    assert neg_spk > 1, neg_spk
+    rel['checagens']['negativo_alto_falante_grande_mm3'] = round(neg_spk, 1)
+    for q in ['moldura', 'placa', 'caixa', 'tampa']:
+        v = (W_[q] ^ pod).volume()
+        rel['checagens'][f'interferencia_{q}_caixa_do_alto_falante_mm3'] = round(v, 4)
+        assert v < tol, (q, 'caixa do alto-falante', v)
+    v = (pod ^ P['pescoco_base']).volume()
+    rel['checagens']['interferencia_caixa_do_alto_falante_base_mm3'] = round(v, 4)
+    assert v < tol, ('caixa do alto-falante × base', v)
+    cabo_som = box(POD_X1 - 4, -35, 11, 17, POD_Z0 + 2.5, 15)
+    assert (pod ^ cabo_som).volume() < tol and (P['pescoco_base'] ^ cabo_som).volume() < tol, 'cabo do alto-falante'
+    rel['checagens']['cabo_do_alto_falante_ate_o_pescoco'] = 'livre: saída da caixa → janela do pescoço → vão interno'
+    # o furo de som do topo da caixa precisa estar aberto (cilindro vertical livre sobre o centro)
+    grade = Manifold.cylinder(POD_TOPO + 1.0, 1.4, 1.4, 16).translate([POD_CX, POD_CY, POD_Z1 - POD_TOPO - 0.5])
+    assert (pod ^ grade).volume() < tol, 'grade fechada'
+    rel['checagens']['grade_de_som_aberta'] = 'passou (furo central livre)'
     # estabilidade: centro de massa (PLA 1,24 g/cm3 a ~35% efetivo; tela 300 g; Pi 80 g)
     mass, cg = 0.0, np.zeros(3)
     for k in ['moldura', 'placa', 'caixa', 'tampa']:
@@ -363,7 +452,9 @@ def verificar():
         mass += g; cg += g * m.center_mass
     mb = mesh(P['pescoco_base']); g = mb.volume / 1000 * 1.24 * 0.35
     mass += g; cg += g * mb.center_mass
-    for g, env in [(300.0, mundo(tela)), (80.0, mundo(caixa_pi))]:
+    mp = mesh(pod); gp = mp.volume / 1000 * 1.24 * 0.35
+    mass += gp; cg += gp * mp.center_mass
+    for g, env in [(300.0, mundo(tela)), (80.0, mundo(caixa_pi)), (40.0, spk)]:
         e = mesh(env); mass += g; cg += g * e.center_mass
     cg /= mass
     altura_topo = float(mesh(W_['moldura']).bounds[1][2])
@@ -374,6 +465,7 @@ def verificar():
                                         'margem_ate_a_borda_dianteira_mm': round(margem_frente, 1),
                                         'forca_no_topo_que_tomba_para_tras_N_sem_parafusos': round(tomba_tras, 1),
                                         'altura_do_topo_mm': round(altura_topo, 1)}
+    assert abs(cg[0]) < 12, cg           # a caixa só de um lado não pode tirar o robô do eixo
     assert margem_frente > 30 and margem_tras > 30
     rel['limites'] = [
         'Sem fatiamento nem teste físico: os STL são de ESTUDO.',
@@ -382,13 +474,16 @@ def verificar():
         'A placa do driver da tela e os parafusos reais não foram modelados; foi reservado um vão de 104 x 72 x 10 mm.',
         'O espaço para a caixa do Pi é um limite (98 x 68 x 30,5 mm), não o desenho de uma caixa específica.',
         'Estabilidade estimada com massas aproximadas; sem os parafusos na mesa um toque firme pode tombar o robô.',
+        'Microfone e alto-falante são PREVISTOS no desenho (bolso, furo de som, canal de fio e caixa ao lado do pescoço); nenhum foi ligado nem testado com som real.',
+        'Placa do microfone (14 x 14 x 3,2 mm) e alto-falante (40 mm, 20 mm de profundidade) são medidas típicas: conferir as suas peças com paquímetro.',
+        'Microfone perto do alto-falante pode captar a própria voz: o software pausa a escuta enquanto fala, mas só o teste real prova.',
         'Sem análise de resistência dos pilotos de parafuso nem de aquecimento do Pi dentro do bolso.']
     (OUT / 'verificacao.json').write_text(json.dumps(rel, ensure_ascii=False, indent=2) + '\n')
     return P, W_, rel, impr, dict(tela=tela, driver=driver, caixa_pi=caixa_pi)
 
 
 COR = {'moldura': [24, 24, 30, 255], 'placa': [70, 80, 91, 255], 'caixa': [70, 80, 91, 255], 'tampa': [215, 166, 55, 255],
-       'adaptador': [90, 160, 110, 255], 'pescoco_base': [215, 166, 55, 255], 'tela': [20, 20, 24, 255],
+       'adaptador': [90, 160, 110, 255], 'pescoco_base': [215, 166, 55, 255], 'modulo_som': [90, 160, 110, 255], 'tela': [20, 20, 24, 255],
        'caixa_pi': [236, 235, 228, 160], 'driver': [30, 120, 80, 255]}
 
 if __name__ == '__main__':
@@ -422,4 +517,5 @@ if __name__ == '__main__':
     mesh(mundo(env['tela'].translate([0, -22, 0]))).export(ex / 'tela.stl')
     mesh(mundo(union([pi_placa, pi_usb]).translate([0, 75, 0]))).export(ex / 'pi_nu.stl')
     mesh(P['pescoco_base']).export(ex / 'pescoco_base.stl')
+    mesh(P['modulo_som'].translate([-30, 0, 25])).export(ex / 'modulo_som.stl')
     print(json.dumps(rel, ensure_ascii=False, indent=2))

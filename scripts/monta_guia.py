@@ -10,6 +10,15 @@ MODELO = Path.home() / 'projetos/robo-caixa-fixa/guia/index.html'
 V = json.loads((ROOT / 'estudo/verificacao.json').read_text())
 P = V['pecas']
 E = V['checagens']['estabilidade']
+VC = json.loads((ROOT / 'estudo/compacta/verificacao.json').read_text())
+PC = VC['pecas']
+EC = VC['checagens']['estabilidade']
+CX, CZ, CY = VC['parametros']['cabeca_externa_mm']
+
+
+def dc(n):
+    x = PC[n]['dimensoes_impressao_mm']
+    return f"{x[0]:g} × {x[1]:g} × {x[2]:g} mm".replace('.', ',')
 
 
 def d(n):
@@ -73,6 +82,21 @@ corpo = f'''<body>
 </div>
 <figure class="foto fotobig"><img alt="Vista explodida: moldura, placa traseira, bolso do Pi com adaptador e Pi, e a tampa afastada, sobre a base" loading="lazy" src="assets/r-explodida.jpg"/><figcaption>Vista explodida do modelo real (a tela foi omitida). Ordem, da frente para trás: moldura, tela, placa traseira, bolso do Pi, tampa.</figcaption></figure></div></section>
 
+<section id="compacta"><div class="wrap"><span class="chip">Versão compacta</span><h2>Cabeça pequena: Pi 3 + tela de 2,4″</h2><p class="sub">A tela de 2,4″ é uma placa que se encaixa direto no conector de 40 pinos do Pi (como um HAT), então o Pi fica logo atrás dela e a cabeça cai para {CX:g} × {CZ:g} × {CY:g} mm (a profundidade soma a frente de {PC['cabeca-frente']['dimensoes_impressao_mm'][2]:g} mm e a tampa). O alto-falante é o da própria placa da tela, e o microfone é um microfone USB que espeta na lateral. O rosto é desenhado direto na tela, sem navegador.</p>
+<figure class="foto fotobig"><img alt="Os seis estados do rosto na tela pequena de 320 por 240: repouso, ouvindo, pensando, falando, feliz e dormindo" loading="lazy" src="assets/rosto-compacta-estados.jpg"/><figcaption>O rosto da versão compacta (prévia gerada pelo próprio programa, 320 × 240). Mesmos estados da versão grande.</figcaption></figure>
+<div class="grid g3">
+  <div class="card"><h3>Três peças</h3><p>Frente da cabeça ({dc('cabeca-frente')}), tampa ({dc('cabeca-tampa')}) e poste com base ({dc('poste-e-base')}). A tampa tem quatro postes M2,5 que seguram o Pi; o cabo de força desce por dentro do poste oco.</p></div>
+  <div class="card"><h3>O que você compra</h3><p>Raspberry Pi 3, tela de 2,4″ para Pi com alto-falante integrado, microfone USB mini e uma fonte 5 V / 2,5 A. Nada de HDMI e nada de caixa de Pi.</p></div>
+  <div class="card"><h3>Conferido no computador</h3><p>Nenhuma colisão entre as peças, o Pi e a tela; um plugue USB entra pela lateral; o cabo passa até o poste. Dois testes negativos provam que um Pi mais grosso ou uma tela 6 mm maior colidem. Massa estimada {EC['massa_estimada_g']:g} g.</p></div>
+</div>
+<div class="step"><div class="b">1</div><div><h3>Prepare o Pi e a tela</h3><p>Instale o sistema, encaixe a tela no conector de 40 pinos e instale o driver que o vendedor da tela indica. Depois confira se existe o framebuffer da tela (costuma ser <code>/dev/fb1</code>) e o dispositivo do toque:</p><pre>sudo apt install python3-pil python3-numpy
+ls /dev/fb*
+ls /dev/input/by-path</pre></div></div>
+<div class="step"><div class="b">2</div><div><h3>Rode a ponte e o rosto</h3><p>Baixe e extraia o <code>robo-conversa-software.zip</code> (nos downloads), entre na pasta extraída e instale também <code>sudo apt install alsa-utils espeak-ng</code> (gravação e voz de reserva). A ponte é a mesma da versão grande. O rosto pequeno desenha no framebuffer e fala com a ponte. Os números <code>/dev/fb1</code> e <code>event0</code> são exemplos: use os que aparecerem no seu Pi. Sem o driver da tela e esses ajustes, esta versão provavelmente não funciona de primeira.</p><pre>JARVIS_URL=http://SEU-JARVIS:8787 python3 ponte/robo.py &amp;
+ROSTO_FB=/dev/fb1 ROSTO_TOQUE=/dev/input/event0 python3 rosto/rosto_fb.py</pre><p>Para ver o rosto sem tela: <code>python3 rosto/rosto_fb.py --png falando rosto.png</code>. Tela de 3,5″ (480 × 320): <code>ROSTO_LARG=480 ROSTO_ALT=320</code>. Tela montada de lado: <code>ROSTO_GIRO=90</code>.</p></div></div>
+<div class="aviso"><svg><use href="#i-alerta"/></svg><p><strong>O que NÃO foi verificado na versão compacta:</strong> as medidas da tela de 2,4″ são típicas de placa no formato Pi Zero (65 × 56,5 mm) e o anúncio não traz o contorno, então meça a sua com o paquímetro e mude só os números no topo de <code>cad/gerar_compacta.py</code> (os testes dizem se ainda cabe). Também não foram testados: o driver da tela, o toque, o som da placa (áudio por PWM, qualidade simples), o aquecimento do Pi na caixa fechada e qualquer impressão.</p></div>
+<details><summary>E a versão grande, com tela de 7″: tem microfone e alto-falante?</summary><p>Tem lugar para os dois no desenho, mas ainda sem teste com som real. O microfone (uma placa pequena de 14 × 14 mm, como a INMP441) fica num bolso no topo da moldura, com um furo de som para cima e um canal para o fio. O alto-falante redondo de 40 mm fica numa caixa ao lado do pescoço, soando para cima, presa à base por dois parafusos M3 por baixo (peça <em>Caixa do alto-falante</em>, nos downloads). Se preferir, o microfone USB e a caixinha continuam valendo.</p></details></div></section>
+
 <section id="modelo3d"><div class="wrap"><span class="chip">Modelo 3D</span><h2>Gire o robô na sua mão</h2><p class="sub">Este é o arquivo de montagem do projeto (o mesmo GLB do download). Arraste para girar e use dois dedos ou a roda do mouse para aproximar. A caixa branca é o espaço máximo da caixa do Pi.</p>
 <div class="viewer"><model-viewer src="downloads/montagem-ESTUDO.glb" orientation="0deg -90deg 0deg" poster="assets/r-conjunto.jpg" alt="Montagem 3D interativa do Robô conversa" camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1500" rotation-per-second="18deg" camera-orbit="150deg 72deg auto" shadow-intensity="1" exposure="1.05" interaction-prompt="none"></model-viewer><span class="dica">Arraste para girar</span></div>
 <p class="mut" style="font-size:.88rem">Se o modelo não aparecer, <a download href="downloads/montagem-ESTUDO.glb">baixe o GLB</a> e abra em qualquer visualizador 3D.</p></div></section>
@@ -97,7 +121,8 @@ corpo = f'''<body>
   <div class="card"><svg class="ico"><use href="#i-tela"/></svg><b class="q">1×</b><h3>Tela Raspberry Pi 7" touch</h3><p>Original (800 × 480). A Touch Display 2 tem outro contorno: veja os parâmetros no <code>cad/gerar.py</code>.</p></div>
   <div class="card"><svg class="ico"><use href="#i-cubo"/></svg><b class="q">1×</b><h3>Microfone USB</h3><p>O Pi 3 não tem entrada de microfone. Qualquer microfone USB pequeno serve.</p></div>
   <div class="card"><svg class="ico"><use href="#i-cubo"/></svg><b class="q">1×</b><h3>Caixinha de som</h3><p>Com plugue P2 de 3,5 mm (o Pi 3 tem saída) ou USB.</p></div>
-  <div class="card"><svg class="ico"><use href="#i-parafuso"/></svg><b class="q">6×</b><h3>Parafuso M3 × 16</h3><p>Prendem a moldura (4 nas laterais, 2 no queixo).</p></div>
+  <div class="card"><svg class="ico"><use href="#i-cubo"/></svg><b class="q">opc.</b><h3>Microfone e alto-falante embutidos</h3><p>Versão grande: microfone de placa 14 × 14 mm e alto-falante de 40 mm, 3 W, com a caixa impressa. Versão compacta: a tela de 2,4″ com alto-falante e um microfone USB mini.</p></div>
+<div class="card"><svg class="ico"><use href="#i-parafuso"/></svg><b class="q">6×</b><h3>Parafuso M3 × 16</h3><p>Prendem a moldura (4 nas laterais, 2 no queixo).</p></div>
   <div class="card"><svg class="ico"><use href="#i-parafuso"/></svg><b class="q">4×</b><h3>Parafuso M3 × 12</h3><p>Prendem o pescoço ao queixo da placa.</p></div>
   <div class="card"><svg class="ico"><use href="#i-parafuso"/></svg><b class="q">4×</b><h3>Parafuso M3 × 8</h3><p>Prendem o bolso do Pi à placa traseira. <strong>Só se o Pi não tem caixa:</strong> mais 4 para o adaptador.</p></div>
   <div class="card"><svg class="ico"><use href="#i-parafuso"/></svg><b class="q">4×</b><h3>Parafuso M3 × 10</h3><p>Fecham a tampa. <strong>Só sem caixa:</strong> 4 parafusos M2,5 × 6 prendem a placa nos postes do adaptador.</p></div>
@@ -116,8 +141,13 @@ corpo = f'''<body>
   <a class="card" download href="downloads/placa-traseira-ESTUDO.stl"><span class="ordem">4</span><span><b>Placa traseira · STL</b><small>{d('placa-traseira')} · {vol('placa-traseira')} cm³</small></span></a>
   <a class="card" download href="downloads/moldura-ESTUDO.stl"><span class="ordem">5</span><span><b>Moldura · STL</b><small>{d('moldura')} · {vol('moldura')} cm³ · INEMA em relevo (face para cima)</small></span></a>
   <a class="card" download href="downloads/base-e-pescoco-ESTUDO.stl"><span class="ordem">6</span><span><b>Base e pescoço · STL</b><small>{d('base-e-pescoco')} · {vol('base-e-pescoco')} cm³ · a maior peça</small></span></a>
-  <a class="card" download href="downloads/robo-conversa-pecas.zip"><span class="ordem cinza"><svg class="ico" style="margin:0;width:22px;height:22px"><use href="#i-baixar"/></svg></span><span><b>Pacote das peças (ZIP)</b><small>Os seis STL, a montagem 3D, a verificação e as instruções</small></span></a>
-  <a class="card" download href="downloads/robo-conversa-software.zip"><span class="ordem cinza"><svg class="ico" style="margin:0;width:22px;height:22px"><use href="#i-baixar"/></svg></span><span><b>Software do robô (ZIP)</b><small>Rosto, ponte para o Jarvis, Jarvis de mentira e testes</small></span></a>
+  <a class="card" download href="downloads/caixa-do-alto-falante-ESTUDO.stl"><span class="ordem">7</span><span><b>Caixa do alto-falante · STL</b><small>{d('caixa-do-alto-falante')} · {vol('caixa-do-alto-falante')} cm³ · opcional, versão grande (alto-falante de 40 mm)</small></span></a>
+  <a class="card" download href="downloads/cabeca-tampa-ESTUDO.stl"><span class="ordem">C1</span><span><b>Tampa da cabeça · STL</b><small>{dc('cabeca-tampa')} · versão compacta (tela de 2,4″)</small></span></a>
+  <a class="card" download href="downloads/cabeca-frente-ESTUDO.stl"><span class="ordem">C2</span><span><b>Frente da cabeça · STL</b><small>{dc('cabeca-frente')} · versão compacta (tela de 2,4″)</small></span></a>
+  <a class="card" download href="downloads/poste-e-base-ESTUDO.stl"><span class="ordem">C3</span><span><b>Poste e base · STL</b><small>{dc('poste-e-base')} · versão compacta (tela de 2,4″)</small></span></a>
+  <a class="card" download href="downloads/robo-conversa-compacta-pecas.zip"><span class="ordem cinza"><svg class="ico" style="margin:0;width:22px;height:22px"><use href="#i-baixar"/></svg></span><span><b>Versão compacta (ZIP)</b><small>Os três STL da cabeça pequena para a tela de 2,4″, a montagem 3D e a verificação</small></span></a>
+  <a class="card" download href="downloads/robo-conversa-pecas.zip"><span class="ordem cinza"><svg class="ico" style="margin:0;width:22px;height:22px"><use href="#i-baixar"/></svg></span><span><b>Pacote das peças (ZIP)</b><small>Os sete STL da versão grande, a montagem 3D, a verificação e as instruções</small></span></a>
+  <a class="card" download href="downloads/robo-conversa-software.zip"><span class="ordem cinza"><svg class="ico" style="margin:0;width:22px;height:22px"><use href="#i-baixar"/></svg></span><span><b>Software do robô (ZIP)</b><small>Rosto (navegador e tela pequena), ponte para o Jarvis, Jarvis de mentira e testes</small></span></a>
   <a class="card" download href="downloads/montagem-ESTUDO.glb"><span class="ordem cinza"><svg class="ico" style="margin:0;width:22px;height:22px"><use href="#i-cubo"/></svg></span><span><b>Montagem 3D · GLB</b><small>Só para ver; não é arquivo de impressão</small></span></a>
 </div>
 <p class="mut" style="font-size:.9rem">Os volumes são os das peças cheias; com 15–25% de preenchimento o gasto é bem menor, e o Bambu Studio mostra o valor real ao fatiar. Os ZIP não trazem G-code nem perfil 3MF validado. <a href="downloads/verificacao.json">Ver o relatório da verificação (JSON)</a>.</p></div></section>

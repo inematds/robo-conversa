@@ -34,11 +34,13 @@ Who does what: 🧠 session with Nei · ⚙️ script · 🤖 `claude -p`.
 10. 🤖 Independent guide reviewer; check at 360 px and 1280 px over local HTTP.
 11. 🧠 Commit and push (author inematds); GitHub Pages publishes automatically. Push over SSH (the HTTPS token does not have the `workflow` scope).
 12. 🧠 Portal (inema.club) and INEMA.ROBOT topic; the guide video will be added later at the `<!-- VIDEO -->` marker.
-13. 🧠 Pending: print, measure, and assemble; expose `/conversa` in Jarvis; real test with a microphone and speaker.
+13. 🧠 Compact version (2.4″ GPIO screen, USB microphone): `../robos-impressos/.venv/bin/python cad/gerar_compacta.py` (writes `estudo/compacta/`); small-screen face: `python3 software/testes/test_rosto_fb.py` (7 tests) and `python3 software/rosto/rosto_fb.py --png <state> x.png`.
+14. 🧠 Pending: print, measure (the 2.4″ screen uses TYPICAL dimensions), and assemble; expose `/conversa` in Jarvis; real test with a microphone and speaker.
 
 ## Files
 
-- `cad/gerar.py`: generates the 6 parts, the assembly, and the checks.
+- `cad/gerar.py`: generates the 7 parts of the large version (7″ screen, with a microphone pocket and a speaker box), the assembly, and the checks.
+- `cad/gerar_compacta.py`: compact version (Pi 3 + 2.4″ screen + USB microphone): 3 parts and checks.
 - `software/rosto/`: animated face (HTML). `software/ponte/robo.py`: Pi bridge (standard library only). `software/ponte/jarvis_falso.py`: test server.
 - `guia/`: PT/EN/ES page, images, and downloads.
 - `referencias/dimensoes.md`: where each dimension comes from.

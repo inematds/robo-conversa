@@ -34,11 +34,13 @@ Quién lo hace: 🧠 sesión con Nei · ⚙️ script · 🤖 `claude -p`.
 10. 🤖 Revisor independiente de la guía; comprobar 360 px y 1280 px por HTTP local.
 11. 🧠 Commit y push (autor inematds); GitHub Pages publica automáticamente. Push por SSH (el token HTTPS no tiene el alcance `workflow`).
 12. 🧠 Portal (inema.club) y tema INEMA.ROBOT; el video de la guía se agrega después en la marca `<!-- VIDEO -->`.
-13. 🧠 Pendiente: imprimir, medir y ensamblar; habilitar `/conversa` en Jarvis; prueba real con micrófono y altavoz.
+13. 🧠 Versión compacta (pantalla de 2,4″ por GPIO, micrófono USB): `../robos-impressos/.venv/bin/python cad/gerar_compacta.py` (guarda en `estudo/compacta/`); rostro en la pantalla pequeña: `python3 software/testes/test_rosto_fb.py` (7 pruebas) y `python3 software/rosto/rosto_fb.py --png <estado> x.png`.
+14. 🧠 Pendiente: imprimir, medir (la pantalla de 2,4″ usa medidas TÍPICAS) y ensamblar; habilitar `/conversa` en Jarvis; prueba real con micrófono y altavoz.
 
 ## Archivos
 
-- `cad/gerar.py`: genera las 6 piezas, el ensamblaje y las comprobaciones.
+- `cad/gerar.py`: genera las 7 piezas de la versión grande (pantalla de 7″, con bolsillo de micrófono y caja de altavoz), el ensamblaje y las comprobaciones.
+- `cad/gerar_compacta.py`: versión compacta (Pi 3 + pantalla de 2,4″ + micrófono USB): 3 piezas y comprobaciones.
 - `software/rosto/`: rostro animado (HTML). `software/ponte/robo.py`: puente de la Pi (solo biblioteca estándar). `software/ponte/jarvis_falso.py`: servidor de prueba.
 - `guia/`: página PT/EN/ES, imágenes y descargas.
 - `referencias/dimensoes.md`: de dónde proviene cada medida.
