@@ -16,6 +16,36 @@ Um robô de mesa que ouve e responde. Um Raspberry Pi 3 fica atrás da tela ofic
 
 Tem render do modelo real, modelo 3D girável, medidas, lista de materiais, STL, ZIP das peças, ZIP do software, passo a passo de impressão, montagem e software.
 
+## Quanto custa
+
+O guia, as peças 3D e o software são gratuitos. Você paga as peças (Raspberry Pi 3, tela, microfone, som, filamento) e precisa de impressora 3D e de um servidor Jarvis seu. O robô não cobra por uso, mas a IA do seu servidor pode cobrar. Confira os preços nos sites oficiais.
+
+- **🧠 IA:** O kit não traz IA nem exige assinatura. Quem entende a voz e responde é o seu Jarvis. Se uma IA ajudar você a criar a rota /conversa, gasta o limite do seu plano.
+- **⚙️ Programa, sem IA:** No Raspberry Pi rodam o rosto animado, a gravação, o som e a voz simples de reserva (espeak-ng). Os testes usam um Jarvis de mentira. Nada disso gasta IA.
+- **🔌 Serviço externo:** A única chamada para fora do Pi é ao seu servidor Jarvis. Se ele usar um serviço pago de voz ou de IA, a cobrança vem desse serviço, conforme a sua escolha.
+
+## O que vem no kit
+
+Este kit serve para você montar um robô de mesa com rosto animado, que grava a sua voz, manda ao seu servidor Jarvis e toca a resposta. É um estudo: nada foi impresso ainda. Para isso, você recebe:
+
+**As peças principais**
+
+- **[Peças 3D da versão grande](guia/downloads/robo-conversa-pecas.zip)**: traz sete modelos para imprimir o suporte da tela de 7 polegadas, com adaptador para Pi sem caixa e caixa de som opcional.
+- **[Peças 3D da versão compacta](guia/downloads/robo-conversa-compacta-pecas.zip)**: traz três modelos para a tela de 2,4 polegadas: frente da cabeça, tampa e poste com base. Meça a sua tela antes.
+- **[Ponte com o Jarvis](software/ponte/robo.py)**: grava a sua voz no Pi, envia ao seu servidor e toca a resposta. Sem áudio pronto, usa a voz simples do Pi. Pede Python 3.
+- **[Rosto para a tela grande](software/rosto/index.html)**: mostra no navegador olhos e boca que mudam a cada etapa da conversa. A boca abre conforme o volume da resposta.
+- **[Rosto para telas pequenas](software/rosto/rosto_fb.py)**: desenha o mesmo rosto direto na tela, sem navegador, e salva uma prévia em imagem. Pede Python e duas bibliotecas.
+- **[Geradores das peças](cad)**: recalculam os modelos quando você muda as medidas e param se uma checagem falhar. Pedem Python e bibliotecas de 3D.
+
+**O que vem junto**
+
+- **[Jarvis de mentira](software/ponte/jarvis_falso.py)**: imita o servidor no seu computador: devolve uma frase fixa e um som de 1 segundo, para testar sem o Jarvis real.
+- **[Testes automáticos](software/testes)**: conferem a conversa simulada, a queda do servidor, os desenhos do rosto e o toque, sem microfone nem tela reais.
+- **[Montagens em 3D](estudo)**: mostram as peças de cada versão já encaixadas, para girar e olhar em um visualizador 3D. Não servem para imprimir.
+- **[Relatórios de verificação](estudo/verificacao.json)**: listam o tamanho das peças e as checagens de encaixe feitas no computador, uma lista para cada versão.
+- **[Tabela de medidas](referencias/dimensoes.md)**: mostra a origem das medidas da versão grande e avisa quais são estimadas e precisam ser conferidas com paquímetro.
+- **[Avisos antes de imprimir](guia/downloads/LEIA-ANTES-DE-IMPRIMIR.txt)**: dizem o que medir, a ordem de impressão e os parafusos de cada versão.
+
 ## O processo, do início ao fim
 
 Quem faz: 🧠 sessão com o Nei · ⚙️ script · 🤖 `claude -p`.

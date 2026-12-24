@@ -18,6 +18,36 @@ A desktop robot that listens and responds. A Raspberry Pi 3 sits behind the offi
 
 Includes a render of the actual model, an interactive 3D model, dimensions, a bill of materials, STL, a ZIP of the parts, a ZIP of the software, and step-by-step instructions for printing, assembly, and software.
 
+## How much it costs
+
+The guide, the 3D parts, and the software are free. You pay for the parts (Raspberry Pi 3, screen, microphone, speaker, filament) and you need a 3D printer and a Jarvis server of your own. The robot doesn't charge per use, but the AI on your server might. Check prices on the official websites.
+
+- **🧠 AI:** The kit doesn't include AI or require a subscription. Your Jarvis is what understands your voice and responds. If an AI helps you create the /conversa route, it uses up your plan's limit.
+- **⚙️ Software, no AI:** The Raspberry Pi runs the animated face, the recording, the audio, and the simple fallback voice (espeak-ng). The tests use a mock Jarvis. None of this uses AI.
+- **🔌 External service:** The only call that leaves the Pi goes to your Jarvis server. If it uses a paid voice or AI service, the charge comes from that service, depending on what you choose.
+
+## What’s in the kit
+
+This kit helps you build a desktop robot with an animated face that records your voice, sends it to your Jarvis server, and plays the response. It is a study: nothing has been printed yet. Here’s what you get:
+
+**The main parts**
+
+- **[3D parts for the large version](guia/downloads/robo-conversa-pecas.zip)**: includes seven models for printing the stand for the 7-inch screen, with an adapter for a Pi without a case and an optional speaker box.
+- **[3D parts for the compact version](guia/downloads/robo-conversa-compacta-pecas.zip)**: includes three models for the 2.4-inch screen: head front, cover, and post with base. Measure your screen first.
+- **[Jarvis bridge](software/ponte/robo.py)**: records your voice on the Pi, sends it to your server, and plays the response. If no audio comes back, it uses the Pi's basic voice. Requires Python 3.
+- **[Face for the large screen](software/rosto/index.html)**: shows eyes and a mouth in the browser that change at each stage of the conversation. The mouth opens according to the volume of the response.
+- **[Face for small screens](software/rosto/rosto_fb.py)**: draws the same face directly on the screen, with no browser, and saves a preview image. Requires Python and two libraries.
+- **[Part generators](cad)**: recalculate the models when you change the measurements and stop if a check fails. Require Python and 3D libraries.
+
+**What comes with it**
+
+- **[Mock Jarvis](software/ponte/jarvis_falso.py)**: imitates the server on your computer: it returns a fixed sentence and a 1-second sound, so you can test without the real Jarvis.
+- **[Automated tests](software/testes)**: check the simulated conversation, a server outage, the face drawings, and touch, with no real microphone or screen.
+- **[3D assemblies](estudo)**: show the parts of each version already fitted together, so you can rotate and inspect them in a 3D viewer. They are not meant for printing.
+- **[Verification reports](estudo/verificacao.json)**: list the part sizes and the fit checks done on the computer, one list for each version.
+- **[Measurement table](referencias/dimensoes.md)**: shows where the measurements for the large version come from and flags which ones are estimates and need to be checked with calipers.
+- **[Notes before printing](guia/downloads/LEIA-ANTES-DE-IMPRIMIR.txt)**: tell you what to measure, the print order, and the screws for each version.
+
 ## The process, from start to finish
 
 Who does what: 🧠 session with Nei · ⚙️ script · 🤖 `claude -p`.
